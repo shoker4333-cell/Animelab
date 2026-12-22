@@ -88,15 +88,18 @@ import WebKit
     }
 }
 struct SkipSettings:View {
+    @AppStorage("blockPlayerAds") var blockAds = true
     @AppStorage("autoNext") var autoNext = false
     @AppStorage("introSeconds") var seconds = 85
     var body:some View {
         VStack(alignment:.leading,spacing:14) {
-            Text("Openingni o‘tkazish").font(.headline)
+            Toggle(L("Reklamani bloklash","Block ads","Блокировать рекламу"),isOn:$blockAds)
+            Divider()
+            Text(L("Openingni o‘tkazish","Skip intro","Пропустить опенинг")).font(.headline)
             Stepper("\(seconds) soniya",value:$seconds,in:5...239)
             Slider(value:Binding(get:{Double(seconds)},set:{seconds = Int($0)}),in:5...239,step:1)
-            Toggle("Keyingi qismni avtomatik ochish",isOn:$autoNext)
-            Button("85 soniyaga qaytarish") { seconds = 85 }
+            Toggle(L("Keyingi qismni avtomatik ochish","Autoplay next episode","Следующая серия автоматически"),isOn:$autoNext)
+            Button(L("85 soniyaga qaytarish","Reset to 85 seconds","Вернуть 85 секунд")) { seconds = 85 }
         }.padding(20).frame(width:275)
     }
 }

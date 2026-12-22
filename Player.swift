@@ -1,11 +1,17 @@
 import SwiftUI
 import WebKit
 
-struct WebPlayer:NSViewRepresentable {
+#if os(iOS)
+typealias WebPlayerHost = UIViewRepresentable
+#else
+typealias WebPlayerHost = NSViewRepresentable
+#endif
+struct WebPlayer:WebPlayerHost {
     let url:URL
     let embedded:Bool
     let controls:MediaControl
     @Binding var failed:Bool
+    let blockAds:Bool
     class Delegate:NSObject,WKNavigationDelegate {
         let parent:WebPlayer
         init(_ parent:WebPlayer) { self.parent = parent }
@@ -21,11 +27,27 @@ struct WebPlayer:NSViewRepresentable {
         func webView(_ webView:WKWebView,didFail navigation:WKNavigation!,withError error:Error) {
             if (error as NSError).code != NSURLErrorCancelled { parent.failed = true }
         }
+        func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) {
+            guard webView.url?.host == "jam-club.tv" else {return}
+            webView.evaluateJavaScript("document.querySelector('[data-player-anime-id]')?.scrollIntoView({block:'center'})")
+        }
         func webViewWebContentProcessDidTerminate(_ webView:WKWebView) { parent.failed = true }
     }
     func makeCoordinator()->Delegate { Delegate(self) }
-    func makeNSView(context:Context)->WKWebView {
+    #if os(iOS)
+    func makeUIView(context:Context)->WKWebView { create(context) }
+    func updateUIView(_ web:WKWebView,context:Context) {}
+    static func dismantleUIView(_ web:WKWebView,coordinator:Delegate) {stop(web)}
+    #else
+    func makeNSView(context:Context)->WKWebView { create(context) }
+    func updateNSView(_ web:WKWebView,context:Context) {}
+    static func dismantleNSView(_ web:WKWebView,coordinator:Delegate) {stop(web)}
+    #endif
+    func create(_ context:Context)->WKWebView {
         let config = WKWebViewConfiguration()
+        #if os(iOS)
+        config.allowsInlineMediaPlayback = true
+        #endif
         controls.install(config)
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -34,6 +56,19 @@ struct WebPlayer:NSViewRepresentable {
         let web = WKWebView(frame:.zero,configuration:config)
         web.navigationDelegate = context.coordinator
         web.underPageBackgroundColor = .black
+        if blockAds {
+            let controller = web.configuration.userContentController
+            controller.addUserScript(WKUserScript(source:AdFilter.skip,injectionTime:.atDocumentEnd,forMainFrameOnly:false,in:MediaControl.world))
+            Task { @MainActor [weak web] in
+                let rules = try? await AdFilter.compile()
+                guard let web,web.navigationDelegate != nil else {return}
+                if let rules {web.configuration.userContentController.add(rules)}
+                start(web)
+            }
+        } else { start(web) }
+        return web
+    }
+    func start(_ web:WKWebView) {
         if embedded {
             let src = url.absoluteString.replacingOccurrences(of:"&",with:"&amp;").replacingOccurrences(of:"\"",with:"&quot;").replacingOccurrences(of:"<",with:"&lt;")
             web.loadHTMLString("""
@@ -44,16 +79,15 @@ struct WebPlayer:NSViewRepresentable {
         } else {
             web.load(URLRequest(url:url))
         }
-        return web
     }
-    func updateNSView(_ web:NSViewType,context:Context) {}
-    static func dismantleNSView(_ web:WKWebView,coordinator:Delegate) {
+    static func stop(_ web:WKWebView) {
         web.configuration.userContentController.removeScriptMessageHandler(forName:"media",contentWorld:MediaControl.world)
         web.navigationDelegate = nil
         web.pauseAllMediaPlayback()
         web.stopLoading()
     }
 }
+#if os(macOS)
 struct Player:View {
     let show:Show
     let episodes:[Episode]
@@ -66,6 +100,7 @@ struct Player:View {
     @StateObject private var controls = MediaControl()
     @AppStorage("introSeconds") var seconds = 85
     @AppStorage("autoNext") var autoNext = false
+    @AppStorage("blockPlayerAds") var blockAds = true
     @State private var settings = false
     @State private var revision = 0
     var body:some View {
@@ -97,7 +132,7 @@ struct Player:View {
                     Retry(message:L("Pleyer ochilmadi. Boshqa manbani ham sinab ko‘ring.", "Player unavailable. Try another source.", "Плеер недоступен. Выберите другой источник.")) { failed = false; revision += 1 }
                     Spacer()
                 } else {
-                    WebPlayer(url:ep.url,embedded:ep.embedded,controls:controls,failed:$failed).id("\(i)-\(revision)").frame(maxWidth:.infinity,maxHeight:.infinity)
+                    WebPlayer(url:ep.url,embedded:ep.embedded,controls:controls,failed:$failed,blockAds:blockAds).id("\(i)-\(revision)-\(blockAds)").frame(maxWidth:.infinity,maxHeight:.infinity)
                 }
             }.background(Color.black).onChange(of:i) { controls.reset(); failed = false }
             .onChange(of:ep.url,initial:true) {
@@ -113,6 +148,7 @@ struct Player:View {
             .onChange(of:controls.ended) {
                 if controls.ended && autoNext && i+1 < episodes.count { play(i+1) }
             }
+            .onChange(of:blockAds) { failed = false; controls.reset() }
             .onChange(of:revision) { controls.reset() }
             .overlay(alignment:.top) {
                 if !controls.status.isEmpty {
@@ -122,3 +158,5 @@ struct Player:View {
         }
     }
 }
+
+#endif

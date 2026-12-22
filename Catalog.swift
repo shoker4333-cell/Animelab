@@ -41,9 +41,11 @@ struct Option:Identifiable {
     let id:Int
     let name:String
     let count:Int
+    let downloadAllowed:Bool
     init?(_ r:Row) {
         id = r.number("id")
         name = r.string("name")
+        downloadAllowed = r["is_download_disabled"] as? Bool == false
         count = r.number("episodes_count")
         if id < 1 || name.isEmpty { return nil }
     }
@@ -51,6 +53,7 @@ struct Option:Identifiable {
 struct Episode: Identifiable {
     let id:Int
     let url:URL
+    let downloadAllowed:Bool
     let embedded:Bool
     let name:String
     init?(_ r:Row) {
@@ -58,6 +61,7 @@ struct Episode: Identifiable {
         name = r.string("name")
         guard let link = URL(string:r.string("url")), link.scheme == "https", link.host != nil, link.user == nil else { return nil }
         url = link
+        downloadAllowed = r["is_download_disabled"] as? Bool != true
         embedded = r["iframe"] as? Bool ?? true
     }
 }
@@ -76,7 +80,7 @@ enum API {
         print(path)
         #endif
         var req = URLRequest(url:URL(string:"https://api-s.anixsekai.com/"+path)!,timeoutInterval:20)
-        req.setValue("Animelab/1.7 (unofficial; macOS)",forHTTPHeaderField:"User-Agent")
+        req.setValue("Animelab/1.19 (unofficial; Apple)",forHTTPHeaderField:"User-Agent")
         if let body {
             req.httpMethod = "POST"
             req.setValue("application/json",forHTTPHeaderField:"Content-Type")

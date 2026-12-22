@@ -1,7 +1,7 @@
 import SwiftUI
 import Foundation
 
-private final class NoRedirect:NSObject,URLSessionTaskDelegate {
+final class NoRedirect:NSObject,URLSessionTaskDelegate {
     func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void) { completionHandler(nil) }
 }
 @MainActor final class Account:ObservableObject {
@@ -97,18 +97,25 @@ private final class NoRedirect:NSObject,URLSessionTaskDelegate {
         generation += 1; syncing = false; history = []; owned = []; bookmarked = []; refreshed = nil; syncError = ""
         profile = nil; token = ""; revision += 1
     }
-    func load(_ path:String,sort:Bool = false,releaseID:Int? = nil) async throws -> Row {
+    func load(_ path:String,sort:Bool = false,releaseID:Int? = nil,body:Row? = nil) async throws -> Row {
         guard !token.isEmpty, let id = profile?.id else {throw ServiceError(L("Avval akkauntga kiring.", "Sign in first.", "Сначала войдите."))}
         var url = URLComponents()
         url.scheme = "https"; url.host = "api-s.anixsekai.com"; url.path = "/"+path
         url.queryItems = [URLQueryItem(name:"token",value:token)] + (sort ? [URLQueryItem(name:"sort",value:"1")]:[])
         if let releaseID {url.queryItems?.append(URLQueryItem(name:"release_id",value:String(releaseID)))}
         guard let target = url.url else {throw ServiceError(L("Manzil topilmadi.", "Address not found.", "Адрес не найден."))}
-        let data = try await submit(URLRequest(url:target))
+        var request = URLRequest(url:target)
+        if let body {
+            request.httpMethod = "POST"
+            request.setValue("application/json",forHTTPHeaderField:"Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject:body)
+        }
+        let data = try await submit(request)
         guard profile?.id == id else {throw CancellationError()}
         return data
     }
 }
+#if os(macOS)
 struct SignIn:View {
     @EnvironmentObject var account:Account
     @State private var phone = true
@@ -207,7 +214,7 @@ struct CloudProfile:View {
                     ForEach(tabs.indices,id:\.self) { i in Text(tabs[i]).tag(i) }
                 }.labelsHidden().frame(width:210)
                 Spacer()
-                Button(L("Chiqish", "Sign out", "Выйти")) {account.logout()}.buttonStyle(Pill())
+                Menu { Button(L("Chiqish", "Sign out", "Выйти"),role:.destructive) {account.logout()} } label: {Image(systemName:"gearshape")}.fixedSize()
             }.onChange(of:section) {page = 0}
             SyncBar()
             if section == -1 {
@@ -285,3 +292,5 @@ struct CloudMenu:View {
         }
     }
 }
+
+#endif

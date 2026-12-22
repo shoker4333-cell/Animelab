@@ -19,6 +19,7 @@ struct ProfileNumbers {
         days = r.rows("watch_dynamics").map{Day(date:Date(timeIntervalSince1970:Double($0.number("timestamp"))),count:$0.number("count"))}.sorted{$0.date < $1.date}
     }
 }
+#if os(macOS)
 struct ProfileStats:View {
     let profile:Person
     let select:(Int)->Void
@@ -160,3 +161,5 @@ struct ProfileStats:View {
         }.foregroundStyle(textColor).padding(18).background(LinearGradient(colors:light ? [Color(red:0.98,green:0.91,blue:0.83),Color(red:0.97,green:0.94,blue:0.94),Color(red:0.98,green:0.86,blue:0.87)]:[Color(white:0.20),Color(white:0.11)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:26))
     }
 }
+
+#endif

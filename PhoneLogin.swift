@@ -38,7 +38,7 @@ extension Account {
         return try await submit(req)
     }
     func beginPhoneLogin() async throws -> PhoneSession {
-        try await PhoneSession(qrRequest("create",["device":"Animelab (macOS)"]))
+        try await PhoneSession(qrRequest("create",["device":"Animelab Apple"]))
     }
     func pollPhone(_ ticket:PhoneSession) async throws ->Int {
         guard ticket.deadline > Date(),profile == nil else {throw ServiceError(L("QR muddati tugadi.", "QR expired.", "Срок QR истёк."))}
@@ -86,7 +86,7 @@ struct PhoneLogin:View {
             } else if error.isEmpty {ProgressView().frame(height:170)}
             else {Text(error).foregroundStyle(coral).padding()}
             Button(L("Yangi QR olish", "New QR code", "Новый QR-код")) {generation += 1}.disabled(ticket == nil && error.isEmpty)
-            Text(L("Mac’dagi sessiya Keychain’da saqlanadi. Tarix va kolleksiyalar Anixart bilan sinxronlanadi.", "Keychain stores your session. History and collections sync with Anixart.", "Сессия хранится в Связке ключей. История и коллекции синхронизируются с Anixart.")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+            Text(L("Sessiya Keychain’da saqlanadi. Tarix va kolleksiyalar Anixart bilan sinxronlanadi.", "Keychain stores your session. History and collections sync with Anixart.", "Сессия хранится в Связке ключей. История и коллекции синхронизируются с Anixart.")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
         }.multilineTextAlignment(.center).frame(maxWidth:.infinity).task(id:generation) {await begin()}
     }
 }

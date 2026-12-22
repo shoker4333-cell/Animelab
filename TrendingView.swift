@@ -5,6 +5,7 @@ struct TrendingView:View {
     @State private var year = Discover.currentYear
     @State private var season = Discover.currentSeason
     @State private var mode = 0
+    @State private var week = "season"
     @State private var top = true
     @State private var rows:[Trend] = []
     @State private var selected:Trend?
@@ -38,6 +39,11 @@ struct TrendingView:View {
             }.padding().background(tile,in:RoundedRectangle(cornerRadius:14))
             HStack {
                 Text("\(Ranking.seasons[season]) · "+String(year)).font(.title2.bold())
+                Picker("",selection:$week) {
+                    Text(L("Mavsumiy","Seasonal","Сезон")).tag("season")
+                    Text(L("Eng yangi hafta","Latest week","Последняя неделя")).tag("")
+                    ForEach(Array(Archive.dates(year,season).enumerated()),id:\.offset){i,d in Text("#\(i+1) · "+d).tag(d)}
+                }.frame(width:180).onChange(of:year){week = "season"}.onChange(of:season){week = "season"}
                 Spacer()
                 Link(destination:Archive.url(year,season)) {Label("Anime Trending",systemImage:"arrow.up.right.square")}
             }
@@ -47,25 +53,25 @@ struct TrendingView:View {
                 Text(L("Raqamlar arxivdagi o‘rinni ko‘rsatadi. Teng o‘rinlar birga berilgan. Anime ustiga bosib, Anixart’dan toping.", "Archive rankings include ties. Click an anime to find it on Anixart.", "Позиции из архива учитывают ничьи. Нажмите на аниме для поиска в Anixart.")).foregroundStyle(.secondary)
                 LazyVGrid(columns:[GridItem(.adaptive(minimum:162,maximum:225),spacing:18)],alignment:.leading,spacing:24) {
                     ForEach(visible) { item in
-                        Button { selected = item } label:{
+                        Button { if let link = item.link {open(link.0)} else {selected = item} } label:{
                             VStack(alignment:.leading,spacing:8) {
                                 Art(link:item.image).aspectRatio(0.7,contentMode:.fit).clipShape(RoundedRectangle(cornerRadius:14))
                                     .overlay(alignment:.topLeading) {
                                         Text("#\(item.rank)").font(.headline.bold()).padding(9)
                                             .background(item.rank < 4 ? coral:.black.opacity(0.83),in:Capsule()).padding(8)
                                     }
-                                Text(item.name).font(.headline).lineLimit(2,reservesSpace:true).multilineTextAlignment(.leading)
-                                Text(L("Cho‘qqisi #\(item.peak)  ·  Top 10 da \(item.weeks) hafta", "Peak #\(item.peak) · Top 10 weeks \(item.weeks)", "Пик #\(item.peak) · недель в топ-10 \(item.weeks)")).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82)
+                                Text(item.link?.2 ?? item.name).font(.headline).lineLimit(2,reservesSpace:true).multilineTextAlignment(.leading)
+                                if week == "season" {Text(L("Cho‘qqisi #\(item.peak)  ·  Top 10 da \(item.weeks) hafta", "Peak #\(item.peak) · Top 10 weeks \(item.weeks)", "Пик #\(item.peak) · недель в топ-10 \(item.weeks)")).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82)}
                             }.contentShape(Rectangle())
                         }.buttonStyle(.plain)
                     }
                 }
             }
-        }.task(id:"\(year)-\(season)-\(retry)") {
+        }.task(id:"\(year)-\(season)-\(week)-\(retry)") {
             busy = true; problem = ""; rows = []
             defer {if !Task.isCancelled {busy = false}}
             do {
-                let items = try await Archive.load(year,season)
+                let items = try await week == "season" ? Archive.load(year,season):Archive.weekly(week)
                 try Task.checkCancellation()
                 rows = items
             } catch {if !Task.isCancelled {problem = error.localizedDescription}}

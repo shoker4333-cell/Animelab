@@ -1,0 +1,303 @@
+// !$*UTF8*$!
+{
+	archiveVersion = "1";
+	classes = {
+	};
+	objectVersion = "56";
+	objects = {
+		000000000000000000000001 = {
+			explicitFileType = "wrapper.application";
+			isa = "PBXFileReference";
+			path = "Animelab.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		000000000000000000000002 = {
+			children = ("000000000000000000000001");
+			isa = "PBXGroup";
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Catalog.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Account.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000005 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Community.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000006 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "ProfileStats.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000007 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sync.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000008 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Vault.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000009 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "PhoneLogin.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000A = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Player.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Skip.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000C = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "AdFilter.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000D = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Trending.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000E = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Apple/Discussion.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000F = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Apple/Filter.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000010 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Apple/Offline.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000011 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "iOS/Animelab.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000012 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder.assetcatalog";
+			path = "iOS/Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		000000000000000000000013 = {
+			fileRef = "000000000000000000000003";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000014 = {
+			fileRef = "000000000000000000000004";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000015 = {
+			fileRef = "000000000000000000000005";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000016 = {
+			fileRef = "000000000000000000000006";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000017 = {
+			fileRef = "000000000000000000000007";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000018 = {
+			fileRef = "000000000000000000000008";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000019 = {
+			fileRef = "000000000000000000000009";
+			isa = "PBXBuildFile";
+		};
+		00000000000000000000001A = {
+			fileRef = "00000000000000000000000A";
+			isa = "PBXBuildFile";
+		};
+		00000000000000000000001B = {
+			fileRef = "00000000000000000000000B";
+			isa = "PBXBuildFile";
+		};
+		00000000000000000000001C = {
+			fileRef = "00000000000000000000000C";
+			isa = "PBXBuildFile";
+		};
+		00000000000000000000001D = {
+			fileRef = "00000000000000000000000D";
+			isa = "PBXBuildFile";
+		};
+		00000000000000000000001E = {
+			fileRef = "00000000000000000000000E";
+			isa = "PBXBuildFile";
+		};
+		00000000000000000000001F = {
+			fileRef = "00000000000000000000000F";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000020 = {
+			fileRef = "000000000000000000000010";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000021 = {
+			fileRef = "000000000000000000000011";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000022 = {
+			buildActionMask = "2147483647";
+			files = ("000000000000000000000013","000000000000000000000014","000000000000000000000015","000000000000000000000016","000000000000000000000017","000000000000000000000018","000000000000000000000019","00000000000000000000001A","00000000000000000000001B","00000000000000000000001C","00000000000000000000001D","00000000000000000000001E","00000000000000000000001F","000000000000000000000020","000000000000000000000021");
+			isa = "PBXSourcesBuildPhase";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		000000000000000000000023 = {
+			buildActionMask = "2147483647";
+			files = ();
+			isa = "PBXFrameworksBuildPhase";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		000000000000000000000024 = {
+			fileRef = "000000000000000000000012";
+			isa = "PBXBuildFile";
+		};
+		000000000000000000000025 = {
+			buildActionMask = "2147483647";
+			files = ("000000000000000000000024");
+			isa = "PBXResourcesBuildPhase";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		000000000000000000000026 = {
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "11900";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				MARKETING_VERSION = "1.19";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.animelab.ios";
+				PRODUCT_NAME = "Animelab";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+		};
+		000000000000000000000027 = {
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "11900";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				MARKETING_VERSION = "1.19";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.animelab.ios";
+				PRODUCT_NAME = "Animelab";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			isa = "XCBuildConfiguration";
+			name = "Release";
+		};
+		000000000000000000000028 = {
+			buildConfigurations = ("000000000000000000000026","000000000000000000000027");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+			isa = "XCConfigurationList";
+		};
+		000000000000000000000029 = {
+			buildConfigurationList = "000000000000000000000028";
+			buildPhases = ("000000000000000000000022","000000000000000000000023","000000000000000000000025");
+			buildRules = ();
+			dependencies = ();
+			isa = "PBXNativeTarget";
+			name = "Animelab";
+			productName = "Animelab";
+			productReference = "000000000000000000000001";
+			productType = "com.apple.product-type.application";
+		};
+		00000000000000000000002A = {
+			buildSettings = {
+				CLANG_ENABLE_MODULES = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				SWIFT_VERSION = "5.0";
+			};
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+		};
+		00000000000000000000002B = {
+			buildSettings = {
+				CLANG_ENABLE_MODULES = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = "5.0";
+			};
+			isa = "XCBuildConfiguration";
+			name = "Release";
+		};
+		00000000000000000000002C = {
+			buildConfigurations = ("00000000000000000000002A","00000000000000000000002B");
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+			isa = "XCConfigurationList";
+		};
+		00000000000000000000002D = {
+			children = ("000000000000000000000003","000000000000000000000004","000000000000000000000005","000000000000000000000006","000000000000000000000007","000000000000000000000008","000000000000000000000009","00000000000000000000000A","00000000000000000000000B","00000000000000000000000C","00000000000000000000000D","00000000000000000000000E","00000000000000000000000F","000000000000000000000010","000000000000000000000011","000000000000000000000012","000000000000000000000002");
+			isa = "PBXGroup";
+			sourceTree = "<group>";
+		};
+		00000000000000000000002E = {
+			attributes = {
+			};
+			buildConfigurationList = "00000000000000000000002C";
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "en";
+			hasScannedForEncodings = "0";
+			isa = "PBXProject";
+			knownRegions = ("en","Base");
+			mainGroup = "00000000000000000000002D";
+			productRefGroup = "000000000000000000000002";
+			projectDirPath = "";
+			projectRoot = "";
+			targets = ("000000000000000000000029");
+		};
+	};
+	rootObject = "00000000000000000000002E";
+}

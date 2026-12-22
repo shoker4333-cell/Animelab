@@ -83,6 +83,7 @@ extension Account {
     }
 }
 
+#if os(macOS)
 import SwiftUI
 
 struct SyncBar:View {
@@ -116,3 +117,5 @@ struct HistoryView:View {
         if account.history.isEmpty && !account.syncing && account.syncError.isEmpty {Text(L("Anixart tarixi bo‘sh.", "Anixart history is empty.", "История Anixart пуста."))}
     }
 }
+
+#endif

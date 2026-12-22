@@ -31,6 +31,7 @@ struct Person:Identifiable {
         guard id > 0, !name.isEmpty else {return nil}
     }
 }
+#if os(macOS)
 struct Box:Identifiable,Codable {
     var id = UUID()
     var name:String
@@ -355,7 +356,17 @@ struct Community:View {
                     Text(tab.title).font(.title.bold())
                     if tab == .collections && selection < 3 && account.profile != nil {SyncBar()}
                     if tab == .profile {profileTop}
-                    else if tab == .calendar { chips(Self.days) }
+                    else if tab == .calendar {
+                        let recent = account.history.isEmpty ? library.visits.map(\.show):account.history.map(\.show)
+                        if !recent.isEmpty {
+                            Text(L("Oxirgi ko‘rganlarim","Recently watched","Недавно просмотренные")).font(.title2.bold())
+                            ScrollView(.horizontal) {HStack {
+                                ForEach(recent.prefix(12)) { x in Poster(item:x,last:nil){open(x.id)}.frame(width:138) }
+                            }}
+                        }
+                        OfflineShelf()
+                        chips(Self.days)
+                    }
                     else {
                         HStack {
                             chips(account.profile == nil ? ["Anixart",L("Saqlangan", "Saved", "Сохранено"),L("Mening kolleksiyalarim", "My collections", "Мои коллекции")]:[L("Ommaviy", "Public", "Публичные"),L("Mac · saqlangan", "Mac · Saved", "Mac · сохранённые"),L("Mac · shaxsiy", "Mac · Personal", "Mac · личные"),L("Profilim", "My profile", "Мой профиль"),L("Profil · saqlangan", "Profile · Saved", "Профиль · сохранённые")])
@@ -401,3 +412,5 @@ struct Community:View {
         } message:{ b in Text(L("«\(b.name)» faqat shu Mac’dan o‘chiriladi.", "Remove «\(b.name)» from this Mac only.", "«\(b.name)» будет удалена только с этого Mac.")) }
     }
 }
+
+#endif

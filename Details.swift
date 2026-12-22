@@ -14,8 +14,8 @@ struct Details:View {
     var pictures:[String] {details["screenshot_images"] as? [String] ?? []}
     var labels:[String] {[L("Tafsilotlar", "Details", "Описание"),L("Qismlar", "Episodes", "Серии"),L("Franshiza", "Franchise", "Франшиза"),L("Kadrlar", "Screenshots", "Кадры"),L("Baholar", "Ratings", "Оценки"),L("O‘xshash anime", "Similar anime", "Похожее"),L("Izohlar", "Comments", "Комментарии")]}
     @State private var suggestions:[Show] = []
-    @State private var comments:[Row] = []
     @State private var section = 0
+    @State private var provider = 0
     let next:(Int)->Void
     @State private var voices:[Option] = []
     @State private var sources:[Option] = []
@@ -54,14 +54,13 @@ struct Details:View {
                 show = info
                 details = row; franchise = row.rows("related_releases").compactMap(FranchiseItem.init)
                 suggestions = row.rows("recommended_releases").compactMap(Show.init).filter{$0.id != id}
-                comments = row.rows("comments").filter{$0["is_spoiler"] as? Bool != true && $0["is_deleted"] as? Bool != true}
             }
             if voices.isEmpty {
                 let list = try await API.options("\(id)","types")
                 try Task.checkCancellation()
                 voices = list
                 guard let first = list.first else { return }
-                voice = list.first{$0.id == last?.voice}?.id ?? first.id
+                voice = list.first{$0.id == last?.voice}?.id ?? list.first{$0.id == 300}?.id ?? first.id
                 return
             }
             if source == 0 {
@@ -69,7 +68,7 @@ struct Details:View {
                 try Task.checkCancellation()
                 sources = list
                 guard let first = list.first else { return }
-                source = list.first{$0.id == last?.source && voice == last?.voice}?.id ?? first.id
+                source = list.first{$0.id == last?.source && voice == last?.voice}?.id ?? list.first{$0.id == 300}?.id ?? first.id
                 return
             }
             let list = try await API.episodes(id,voice,source)
@@ -145,6 +144,7 @@ struct Details:View {
                 HStack {
                     Button(action:close) { Label(L("Orqaga", "Back", "Назад"),systemImage:"chevron.left") }.buttonStyle(Pill()).keyboardShortcut(.escape,modifiers:[])
                     Spacer()
+                    TransferBadge()
                     Link(destination:URL(string:"https://anixart-app.com/release/\(id)")!) {
                         Label("Anixart",systemImage:"arrow.up.right.square")
                     }.foregroundStyle(.secondary)
@@ -176,6 +176,18 @@ struct Details:View {
                             if section == 0 || section == 4 {RatingPanel(show:show,row:details)}
                         }
                         if section == 1 || show == nil {
+                        if let show {
+                            HStack {
+                                Text(L("Variantlar","Variants","Варианты")).font(.headline)
+                                ForEach(Array(["Anixart",Channel.jam.rawValue,Channel.dub.rawValue,L("Saqlangan · +","Saved · +","Сохранённые · +"),"↓ Torrent"].enumerated()),id:\.offset) { i,title in
+                                    Button(title) {provider = i}.buttonStyle(Pill(active:provider == i))
+                                }
+                            }
+                            if provider == 4 { DubPanel(item:show) } else if provider != 0 {
+                                VariantPanel(show:show,channel:provider == 1 ? .jam : provider == 2 ? .dub : nil).id(provider)
+                            }
+                        }
+                        if provider == 0 {
                         if !voices.isEmpty {
                             options(L("Tarjima", "Translation", "Перевод"),list:voices,selected:voice) { value in
                                 episodes = []; sources = []; source = 0; voice = value
@@ -190,6 +202,7 @@ struct Details:View {
                         else if !problem.isEmpty { Retry(message:problem) { reload += 1 } }
                         else if episodes.isEmpty { Text(L("Bu variantda qismlar yo‘q. Boshqa tarjimani tanlang.", "No episodes. Try another translation.", "Нет серий. Выберите другой перевод.")).foregroundStyle(.secondary) }
                         else {
+                            SaveEpisodes(episodes:sources.first{$0.id == source}?.downloadAllowed == true ? episodes:[],title:(show?.title ?? "")+" · \(voice)").id(source)
                             Text(L("Qismlar", "Episodes", "Серии")).font(.title2.bold()).padding(.top,4)
                             LazyVGrid(columns:[GridItem(.adaptive(minimum:68),spacing:9)],spacing:9) {
                                 ForEach(episodes.indices,id:\.self) { i in
@@ -202,14 +215,12 @@ struct Details:View {
                                 }
                             }
                         }
-                        } else if section == 6 {
-                            if comments.isEmpty { Text(L("Ochiq izohlar yo‘q.", "No public comments.", "Нет открытых комментариев.")) }
-                            ForEach(comments.indices,id:\.self) { n in
-                                VStack(alignment:.leading,spacing:6) {
-                                    Text((comments[n]["profile"] as? Row)?.string("login") ?? "Anixart").font(.headline)
-                                    Text(comments[n].string("message")).textSelection(.enabled)
-                                }.padding().frame(maxWidth:.infinity,alignment:.leading).background(tile,in:RoundedRectangle(cornerRadius:14))
-                            }
+                        }
+                        }
+                        if section == 6 || (section == 0 && show != nil) {
+                            Divider().padding(.vertical,6)
+                            Text(labels[6]).font(.title2.bold())
+                            Discussion(release:id).id(id)
                         } else if section == 5 {
                             let list = suggestions
                             if list.isEmpty {Text(L("Boshqa anime topilmadi.", "No similar titles.", "Нет похожих аниме."))}

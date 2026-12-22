@@ -3,3 +3,10 @@ build/
 *.app/
 *.zip
 .env*
+*.ipa
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/
+*.p12
+*.mobileprovision

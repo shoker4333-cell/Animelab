@@ -18,6 +18,10 @@ final class Mock:URLProtocol {
             data["profileToken"] = ["token":"mock-session"]
         } else {
             precondition(url.query?.contains("token=mock-session") == true)
+            if url.path == "/release/comment/add/2" {
+                precondition(request.httpMethod == "POST" && request.value(forHTTPHeaderField:"Content-Type") == "application/json")
+                data["comment"] = ["id":777]
+            }
             let ep:Row = ["position":7,"source":["id":22,"type":["id":33]] as Row]
             let test:Row = ["id":2,"title_ru":"Test","last_view_episode":ep]
             data["content"] = [test]
@@ -37,6 +41,32 @@ final class Mock:URLProtocol {
 @main struct CheckFeatures {
     @MainActor static func main() async {
         do {
+            if CommandLine.arguments.contains("--dub-search") {
+                let item = try await API.show(19939)
+                for i in 0...2 {
+                    do {let results = try await DubSearch.search(item,i);print("Dub",i,results.count)}
+                    catch {print("Dub",i,error.localizedDescription)}
+                }
+                return
+            }
+            if CommandLine.arguments.contains("--variants") {
+                let title = "Жизнь ниндзя и убийцы"
+                for site in Channel.allCases {
+                    let page = try await site.read(site.search(title))
+                    guard let item = site.results(page,query:title).first, item.title.contains(title) else {exit(4)}
+                    let result = site.detail(try await site.read(item.url),for:item)
+                    print(site.rawValue,result.title,result.voices,result.downloads.count)
+                    guard result.voices.contains(where:{$0.contains("SHIZA")}),site == .jam ? result.voices.count >= 7 : !result.downloads.isEmpty else {exit(5)}
+                    if let link = result.downloads.first, Magnet.tool != nil {
+                        let magnet = try await Magnet.resolve(link)
+                        precondition(magnet.scheme == "magnet" && Choice.valid(magnet))
+                        print("Torrent metadata to magnet OK")
+                    }
+                    let copy = try JSONDecoder().decode(Choice.self,from:JSONEncoder().encode(result))
+                    precondition(copy.id == result.id)
+                }
+                return
+            }
             if CommandLine.arguments.contains("--release-test") {
                 let row = try await API.request("release/17269?extended_mode=true")["release"] as? Row ?? [:]
                 let all = try await FranchiseItem.load(row)
@@ -63,6 +93,9 @@ final class Mock:URLProtocol {
             await acc.sync()
             precondition(acc.owned.map(\.id) == [41,42] && acc.bookmarked.first?.id == 44)
             precondition(acc.history.first?.position == 7 && acc.history.first?.voice == 33 && acc.history.first?.source == 22)
+            let sent = try await acc.load("release/comment/add/2",body:["message":"test","spoiler":true,"parentCommentId":1,"replyToProfileId":5])
+            precondition((sent["comment"] as? Row)?.number("id") == 777)
+            print("Mock public reply OK")
             await acc.uploadVisit(2,22,7)
             precondition(acc.syncError.isEmpty)
             print("Private, saved, pagination, episode and history readback OK")
@@ -72,6 +105,10 @@ final class Mock:URLProtocol {
             do { _ = try await acc.load("history/0");exit(2) } catch {}
             print("Mock login, private request, logout OK")
             if CommandLine.arguments.contains("--offline") {
+                precondition(!Choice.valid(URL(string:"javascript:alert(1)")!))
+                precondition(!Choice.valid(URL(string:"magnet:?xt=bad")!))
+                precondition(Choice.valid(URL(string:"magnet:?xt=urn:btih:"+String(repeating:"a",count:40))!))
+                precondition(Channel.dub.results(#"<h2><a href="https://other.example/a.html">Test</a></h2>"#,query:"Test").isEmpty)
                 let defaults = UserDefaults.standard
                 let previous = defaults.volatileDomain(forName:UserDefaults.argumentDomain)
                 defer {defaults.setVolatileDomain(previous,forName:UserDefaults.argumentDomain)}

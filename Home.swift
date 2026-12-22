@@ -1,8 +1,8 @@
 import SwiftUI
 
 let coral = Color(red:1,green:0.32,blue:0.35)
-let ink = Color(red:0.066,green:0.068,blue:0.09)
-let tile = Color.white.opacity(0.075)
+let ink = Color(nsColor:.windowBackgroundColor)
+let tile = Color.primary.opacity(0.075)
 struct Art:View {
     let link:String
     var body:some View {
@@ -66,7 +66,7 @@ struct Hero:View {
                     }.buttonStyle(.plain)
                 }
             }.padding(24)
-        }.frame(height:288).clipShape(RoundedRectangle(cornerRadius:22))
+        }.foregroundStyle(.white).frame(height:288).clipShape(RoundedRectangle(cornerRadius:22))
     }
 }
 struct Poster:View {
@@ -86,7 +86,7 @@ struct Poster:View {
                             } else if item.grade > 0 {
                                 HStack(spacing:4) {
                                     Image(systemName:"star.fill").foregroundStyle(.yellow)
-                                    Text(String(format:"%.1f",item.grade))
+                                    Text(String(format:"%.1f",item.grade)).foregroundStyle(.white)
                                 }.font(.system(size:12,weight:.bold)).padding(.horizontal,9).padding(.vertical,6).background(.black.opacity(0.78),in:Capsule()).padding(9)
                             }
                         }
@@ -151,6 +151,7 @@ enum SectionID:String,CaseIterable {
 struct Home:View {
     @EnvironmentObject var account:Account
     @State private var phoneLogin = false
+    @State private var filters = false
     @State private var macHistory = false
     @StateObject private var feed = Feed()
     @EnvironmentObject var library:Library
@@ -182,10 +183,15 @@ struct Home:View {
             ForEach(SectionID.allCases,id:\.self) { t in
                 Button { select(t) } label:{
                     Text(t.title).font(.system(size:14,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal,6)
-                        .frame(height:35).background(tab == t ? tile:.clear,in:Capsule()).foregroundStyle(tab == t ? .white:Color.white.opacity(0.68))
+                        .frame(height:35).background(tab == t ? tile:.clear,in:Capsule()).foregroundStyle(tab == t ? .primary:Color.primary.opacity(0.68))
                 }.buttonStyle(.plain)
             }
             Spacer(minLength:2)
+            Button { filters = true } label: { Image(systemName:"slider.horizontal.3") }
+                .help(L("Filtr","Filter","Фильтр")).sheet(isPresented:$filters) {
+                    FilterPanel { id in filters = false; open(id) }.frame(width:680,height:610).padding()
+                }
+            TransferBadge()
             Menu {
                 ForEach(["uz","en","ru"],id:\.self) { code in
                     Button {
@@ -215,7 +221,11 @@ struct Home:View {
                 } else {
                 ScrollView {
                     VStack(alignment:.leading,spacing:22) {
-                        if tab == .main && term.isEmpty && !feed.banners.isEmpty { Hero(banners:feed.banners,open:open) }
+                        if tab == .main && term.isEmpty {
+                            if !feed.banners.isEmpty { Hero(banners:feed.banners,open:open) }
+                            HomeRail(china:false,open:open)
+                            HomeRail(china:true,open:open)
+                        }
                         HStack {
                             Text(tab == .main ? (term.isEmpty ? L("Hozir tomosha qilishyapti", "Watching now", "Сейчас смотрят"):L("Qidiruv natijalari", "Search results", "Результаты поиска")) : tab.title)
                                 .font(.system(size:23,weight:.bold,design:.rounded))
@@ -257,7 +267,7 @@ struct Home:View {
             if let id = detail {
                 Details(id:id,close:{detail = trail.popLast()},next:{ trail.append(id); detail = $0 }).id(id)
             }
-        }.background(ink).preferredColorScheme(.dark).tint(coral)
+        }.background(ink).tint(coral)
         .frame(minWidth:1010,minHeight:620)
         .background(Button("") { if detail == nil { typing = true } }.keyboardShortcut("f").hidden())
         .sheet(isPresented:$phoneLogin) { SignIn().environmentObject(account) }
@@ -293,6 +303,36 @@ struct Home:View {
         }
     }
 }
+struct HomeRail:View {
+    let china:Bool
+    let open:(Int)->Void
+    @State private var items:[Show] = []
+    @State private var failed = false
+    @State private var retry = 0
+    var body:some View {
+        VStack(alignment:.leading,spacing:14) {
+            Text(china ? "Dunhua":L("Oxirgi qo‘shilganlar","Recently added","Последнее")).font(.title2.bold())
+            if failed {Button("↻"){retry += 1}}
+            else if items.isEmpty {ProgressView()}
+            else {
+                ScrollView(.horizontal) {
+                    LazyHGrid(rows:[GridItem(.fixed(266)),GridItem(.fixed(266))],spacing:16) {
+                        ForEach(items){x in Poster(item:x,last:nil){open(x.id)}.frame(width:132)}
+                    }.scrollTargetLayout()
+                }.scrollTargetBehavior(.viewAligned)
+            }
+        }.task(id:retry){
+            failed = false
+            do {
+                var body:Row = ["sort":0]
+                if china {body["country"] = "Китай"}
+                items = try await API.request("filter/0",body).rows("content").compactMap(Show.init)
+                failed = items.isEmpty
+            } catch {failed = !Task.isCancelled}
+        }
+    }
+}
+
 @main struct MainWindow:App {
     @StateObject private var library = Library()
     @StateObject private var extra = Extras()
