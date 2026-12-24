@@ -29,7 +29,14 @@ Use the sliders button to filter by year, season, format, status, studio and dub
 
 ## Mac
 
-Unzip and move Animelab.app to Applications. The build is ad hoc signed and has no Apple notarization. macOS may block it. You can also build from the source below.
+1. Download the [Apple silicon ZIP](https://github.com/shoker4333-cell/Animelab/releases/download/v1.19/Animelab-1.19-macOS-arm64.zip) from the project release.
+2. Extract the ZIP in Finder, move **Animelab.app** to **Applications**, and double-click it.
+3. The build is ad hoc signed and has no Apple notarization. If macOS blocks it and you trust the downloaded file, open **System Settings → Privacy & Security → Open Anyway**. You can also build from source below. [Apple Support](https://support.apple.com/en-us/102445)
+
+## Android
+
+1. On your phone, download the [Animelab APK](https://github.com/shoker4333-cell/Animelab/releases/download/v1.19/Animelab-1.19-Android.apk) from the project release.
+2. Open the APK from Downloads and tap **Install**. If Android asks, enable **Allow from this source** for the browser or file manager you used, then return to the installer. You can switch the permission off afterward. [Android Help](https://support.google.com/android/answer/9457058)
 
 ## Mac language
 
